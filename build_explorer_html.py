@@ -15,7 +15,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>恒星演化参数空间交互探索器 v2.0 | Stellar Evolution &amp; MESA Workbench</title>
+  <title>恒星演化参数空间交互探索器</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,18 +137,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .disclaimer-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      color: var(--g-cyan);
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
     }
 
     .header-actions {
@@ -461,7 +449,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: var(--bg-surface-1);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 8px 10px;
+      padding: 8px 11px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -469,7 +457,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       gap: 3px;
       position: relative;
       overflow: hidden;
-      min-height: 84px;
+      min-height: 62px;
       transition: transform var(--transition-fast), border-color var(--transition-fast);
     }
 
@@ -540,31 +528,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       text-overflow: ellipsis;
     }
 
-    /* Fixed reserved comparison slot prevents any layout jitter when toggled */
-    .metric-comp {
-      font-size: 10.5px;
-      color: #c084fc;
-      background: rgba(129, 140, 248, 0.10);
-      border: 1px solid rgba(129, 140, 248, 0.22);
-      border-radius: 4px;
-      padding: 1px 5px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-height: 20px;
-      line-height: 18px;
-      box-sizing: border-box;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity var(--transition-fast), visibility var(--transition-fast);
-    }
-
-    body.comp-active .metric-comp {
-      opacity: 1;
-      visibility: visible;
-    }
-
     /* Responsive 2x2 Visualization Grid (Maintained down to 900px!) */
     .viz-grid {
       display: grid;
@@ -614,11 +577,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .panel-subtitle {
-      font-size: 11px;
-      color: var(--text-secondary);
     }
 
     .panel-tools {
@@ -1077,19 +1035,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       line-height: 1.55;
     }
 
-    /* Audit Grid */
-    .audit-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .audit-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     /* Floating Tooltip (Elevated above theater mode) */
     #stellarTooltip {
       position: fixed;
@@ -1202,22 +1147,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div>
           <div class="brand-title">
             恒星演化参数空间交互探索器
-            <span class="version-pill">v2.0 物理审计与 MESA 教学增强版</span>
+            <span class="version-pill">v2.0</span>
           </div>
           <div class="brand-sub">
-            <span>覆盖 M ∈ [0.3, 25] M☉ × Z ∈ [0.0001, 0.03] 全参数空间 · 双星跨丰度/跨质量同步对比 · Kippenhahn 内部对流演化</span>
-            <span class="disclaimer-chip">ℹ️ 半解析近似 (Tout 1996 / Hurley 2000 / MIST 定标)，按 MESA r24.03.1 格式构建</span>
+            <span>M ∈ [0.3, 25] M☉ · Z ∈ [0.0001, 0.03]</span>
           </div>
         </div>
       </div>
 
       <div class="header-actions">
-        <label class="btn" for="mesaFileInput" title="支持任意版本 MESA history.data 文件自适应表头解析">
-          📂 导入 MESA history.data
+        <label class="btn" for="mesaFileInput" title="导入 MESA history.data 文件">
+          📂 导入 MESA
           <input type="file" id="mesaFileInput" accept=".data,.txt,.log" style="display:none" />
         </label>
-        <button class="btn" id="btnLoadDemoMesa" type="button">🧪 加载 MESA 实测样例轨线</button>
-        <button class="btn btn-primary" id="btnExportSnapshot" type="button">📸 导出当前参数与图表数据</button>
+        <button class="btn" id="btnLoadDemoMesa" type="button">🧪 样例轨线</button>
+        <button class="btn btn-primary" id="btnExportSnapshot" type="button">📸 导出数据</button>
       </div>
     </div>
   </header>
@@ -1231,24 +1175,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="param-box">
             <span class="param-label">
               <span class="dot-indicator" style="background:#8ab4f8;box-shadow:0 0 8px #8ab4f8"></span>
-              主模型初始质量 M₁
+              主模型 M₁
             </span>
             <select id="selMass1" class="m3-select mono">
-              <option value="0.3">0.3 M☉ (全对流红矮星)</option>
-              <option value="1.0" selected>1.0 M☉ (标准太阳模型)</option>
-              <option value="3.0">3.0 M☉ (中等质量蓝环星)</option>
-              <option value="5.0">5.0 M☉ (中等质量造父变星带)</option>
-              <option value="8.0">8.0 M☉ (超AGB / ECSN 临界星)</option>
-              <option value="15.0">15.0 M☉ (大质量超新星前身星)</option>
-              <option value="25.0">25.0 M☉ (极大质量黑洞前身星)</option>
+              <option value="0.3">0.3 M☉ (红矮星)</option>
+              <option value="1.0" selected>1.0 M☉ (太阳)</option>
+              <option value="3.0">3.0 M☉ (中等质量)</option>
+              <option value="5.0">5.0 M☉ (造父变星)</option>
+              <option value="8.0">8.0 M☉ (临界星)</option>
+              <option value="15.0">15.0 M☉ (超巨星)</option>
+              <option value="25.0">25.0 M☉ (大质量)</option>
             </select>
 
-            <span class="param-label" style="margin-left:6px">金属丰度 Z₁</span>
+            <span class="param-label" style="margin-left:6px">丰度 Z₁</span>
             <select id="selZ1" class="m3-select mono">
-              <option value="0.0001">Z = 0.0001 (极贫金属星族 II)</option>
-              <option value="0.001">Z = 0.001 (贫金属球状星团)</option>
-              <option value="0.014" selected>Z = 0.014 (太阳标准丰度 Z☉)</option>
-              <option value="0.03">Z = 0.03 (富金属星系核球)</option>
+              <option value="0.0001">Z = 0.0001 (极贫金属)</option>
+              <option value="0.001">Z = 0.001 (贫金属)</option>
+              <option value="0.014" selected>Z = 0.014 (太阳)</option>
+              <option value="0.03">Z = 0.03 (富金属)</option>
             </select>
           </div>
 
@@ -1257,23 +1201,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <label class="param-label" style="cursor:pointer">
               <input type="checkbox" id="chkEnableComp" checked style="accent-color:#c58af9" />
               <span class="dot-indicator" style="background:#c58af9;box-shadow:0 0 8px #c58af9"></span>
-              对比模型 M₂
+              对比 M₂
             </label>
             <select id="selMass2" class="m3-select mono">
-              <option value="0.3">0.3 M☉ (红矮星)</option>
-              <option value="1.0">1.0 M☉ (类太阳)</option>
-              <option value="3.0">3.0 M☉ (中等质量)</option>
-              <option value="5.0">5.0 M☉ (中等质量)</option>
-              <option value="8.0">8.0 M☉ (临界质量)</option>
-              <option value="15.0" selected>15.0 M☉ (红超巨星/NS)</option>
-              <option value="25.0">25.0 M☉ (黑洞前身星)</option>
+              <option value="0.3">0.3 M☉</option>
+              <option value="1.0">1.0 M☉</option>
+              <option value="3.0">3.0 M☉</option>
+              <option value="5.0">5.0 M☉</option>
+              <option value="8.0">8.0 M☉</option>
+              <option value="15.0" selected>15.0 M☉</option>
+              <option value="25.0">25.0 M☉</option>
             </select>
 
-            <span class="param-label" style="margin-left:4px">对比丰度 Z₂</span>
+            <span class="param-label" style="margin-left:4px">丰度 Z₂</span>
             <select id="selZ2" class="m3-select mono">
               <option value="0.0001">Z = 0.0001</option>
               <option value="0.001">Z = 0.001</option>
-              <option value="0.014" selected>Z = 0.014 (Z☉)</option>
+              <option value="0.014" selected>Z = 0.014</option>
               <option value="0.03">Z = 0.03</option>
             </select>
           </div>
@@ -1281,12 +1225,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <!-- Quick Scientific Comparison Presets -->
         <div class="presets-bar">
-          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600">一键教学对比预设：</span>
-          <button type="button" class="preset-tag active" data-preset="sun_vs_15">☀️ 1M☉ 太阳 vs 15M☉ 超巨星</button>
-          <button type="button" class="preset-tag" data-preset="metallicity_1m">🧪 同质量金属丰度效应 (1M☉: Z=0.0001 vs 0.03)</button>
-          <button type="button" class="preset-tag" data-preset="critical_8m">⚡ 8M☉ 临界命运分岔 (ONe白矮星 vs 电子俘获超新星)</button>
-          <button type="button" class="preset-tag" data-preset="conv_03m">🔥 0.3M☉ 全对流蓝矮星 vs 1M☉ 辐射核太阳</button>
-          <button type="button" class="preset-tag" data-preset="ns_vs_bh">🕳️ 15M☉ 中子星 vs 25M☉ 黑洞前身星</button>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600">预设：</span>
+          <button type="button" class="preset-tag active" data-preset="sun_vs_15">☀️ 1M☉ vs 15M☉</button>
+          <button type="button" class="preset-tag" data-preset="metallicity_1m">🧪 丰度对比 (1M☉)</button>
+          <button type="button" class="preset-tag" data-preset="critical_8m">⚡ 8M☉ 命运分岔</button>
+          <button type="button" class="preset-tag" data-preset="conv_03m">🔥 0.3M☉ vs 1M☉</button>
+          <button type="button" class="preset-tag" data-preset="ns_vs_bh">🕳️ 15M☉ vs 25M☉</button>
         </div>
       </div>
 
@@ -1294,7 +1238,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="timeline-row">
         <div class="playback-controls">
           <button type="button" class="btn btn-sm" id="btnResetStep" title="回到零龄主序 ZAMS">⏮</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnPlayPause">▶ 播放演化</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPlayPause">▶ 播放</button>
           <button type="button" class="btn btn-sm" id="btnNextStep" title="单步前进">⏭</button>
           <div style="display:inline-flex;gap:3px;background:var(--bg-surface-1);padding:2px;border-radius:999px;border:1px solid var(--border-subtle)">
             <button type="button" class="btn btn-sm speed-btn" data-speed="0.5" style="border:none;padding:2px 8px">0.5×</button>
@@ -1302,23 +1246,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <button type="button" class="btn btn-sm speed-btn" data-speed="2.5" style="border:none;padding:2px 8px">2.5×</button>
             <button type="button" class="btn btn-sm speed-btn" data-speed="5" style="border:none;padding:2px 8px">5×</button>
           </div>
-          <span class="mono" id="stepCounterBadge" style="font-size:12px;color:var(--g-blue);padding-left:4px">Step 0 / 199 (s = 0.00)</span>
+          <span class="mono" id="stepCounterBadge" style="font-size:12px;color:var(--g-blue);padding-left:4px">Step 0 / 199</span>
         </div>
 
         <div class="slider-wrap">
           <input type="range" id="timeSlider" class="m3-slider" min="0" max="199" value="0" step="1" />
           <div class="stage-jumps" id="stageJumpGroup">
-            <button type="button" class="stage-pill active" data-stage="0">1. ZAMS 零龄主序</button>
-            <button type="button" class="stage-pill" data-stage="1">2. TAMS 主序拐点</button>
-            <button type="button" class="stage-pill" data-stage="2">3. RGB / 氦点火</button>
-            <button type="button" class="stage-pill" data-stage="3">4. CHeB 中心氦燃烧</button>
-            <button type="button" class="stage-pill" data-stage="4">5. AGB / 碳氧燃烧</button>
-            <button type="button" class="stage-pill" data-stage="5">6. 演化终点 / 坍缩</button>
+            <button type="button" class="stage-pill active" data-stage="0">1. 零龄主序</button>
+            <button type="button" class="stage-pill" data-stage="1">2. 主序拐点</button>
+            <button type="button" class="stage-pill" data-stage="2">3. 红巨星</button>
+            <button type="button" class="stage-pill" data-stage="3">4. 中心氦燃</button>
+            <button type="button" class="stage-pill" data-stage="4">5. 晚期燃烧</button>
+            <button type="button" class="stage-pill" data-stage="5">6. 演化终点</button>
           </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
-          <button type="button" class="btn btn-sm btn-tonal" id="btnJumpSolarNow" title="定位到当前太阳真实年龄 4.57 Gyr 状态">🎯 定位今日太阳 (4.57 Gyr)</button>
+          <button type="button" class="btn btn-sm btn-tonal" id="btnJumpSolarNow" title="定位到当前太阳真实年龄 4.57 Gyr 状态">🎯 今日太阳</button>
         </div>
       </div>
     </section>
@@ -1326,52 +1270,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- Synchronized Dual-Star Telemetry Strip -->
     <section class="telemetry-grid" id="metricsContainer">
       <div class="metric-card card-stage">
-        <div class="metric-title"><span>当前演化阶段</span><span class="unit-badge badge-cyan">STAGE</span></div>
+        <div class="metric-title"><span>演化阶段</span></div>
         <div class="metric-val" id="mStageName">ZAMS 零龄主序</div>
         <div class="metric-sub" id="mRegimeSub">低质量类太阳恒星</div>
-        <div class="metric-comp" id="cStageInfo">对比: 15.0 M☉ (Z=0.014)</div>
       </div>
       <div class="metric-card card-age">
-        <div class="metric-title"><span>恒星年龄 / 寿命</span><span class="unit-badge badge-green">AGE</span></div>
+        <div class="metric-title"><span>恒星年龄</span></div>
         <div class="metric-val mono" id="mAgeVal">0.00 yr</div>
         <div class="metric-sub mono" id="mLifetimeSub">t_MS = 10.06 Gyr</div>
-        <div class="metric-comp mono" id="cAgeDiff">对比 t_MS: 11.89 Myr (快 846×)</div>
       </div>
       <div class="metric-card card-mass">
-        <div class="metric-title"><span>当前质量 / 星风</span><span class="unit-badge badge-amber">MASS</span></div>
+        <div class="metric-title"><span>当前质量</span></div>
         <div class="metric-val mono" id="mMassVal">1.000 M☉</div>
         <div class="metric-sub mono" id="mMassLossSub">ΔM = 0.000 M☉</div>
-        <div class="metric-comp mono" id="cMassDiff">对比 M₂: 15.00 M☉</div>
       </div>
       <div class="metric-card card-teff">
-        <div class="metric-title"><span>表面有效温度</span><span class="unit-badge badge-cyan">T_eff</span></div>
+        <div class="metric-title"><span>有效温度</span></div>
         <div class="metric-val mono" id="mTeffVal">5,600 K</div>
         <div class="metric-sub mono" id="mLogTeffSub">log T_eff = 3.748</div>
-        <div class="metric-comp mono" id="cTeffDiff">对比: 30,170 K (ΔlogT = +0.73)</div>
       </div>
       <div class="metric-card card-lum">
-        <div class="metric-title"><span>表面光度与半径</span><span class="unit-badge badge-indigo">L &amp; R</span></div>
-        <div class="metric-val mono" id="mLumVal">log L = -0.155 L☉</div>
-        <div class="metric-sub mono" id="mRadSub">R = 0.89 R☉ (0.70 L☉)</div>
-        <div class="metric-comp mono" id="cLumDiff">对比: log L = +4.235 (Δ = +4.39)</div>
+        <div class="metric-title"><span>光度与半径</span></div>
+        <div class="metric-val mono" id="mLumVal">log L = -0.16</div>
+        <div class="metric-sub mono" id="mRadSub">R = 0.89 R☉</div>
       </div>
       <div class="metric-card card-tc">
-        <div class="metric-title"><span>中心温度与聚变</span><span class="unit-badge badge-amber">T_c</span></div>
-        <div class="metric-val mono" id="mTcVal">log T_c = 7.130 K</div>
+        <div class="metric-title"><span>中心温度</span></div>
+        <div class="metric-val mono" id="mTcVal">log T_c = 7.13</div>
         <div class="metric-sub" id="mBurningSub">核心 pp 链氢燃烧</div>
-        <div class="metric-comp mono" id="cTcDiff">对比: log T_c = 7.515 (Δ = +0.39)</div>
       </div>
       <div class="metric-card card-rhoc">
-        <div class="metric-title"><span>中心密度与简并度</span><span class="unit-badge badge-purple">ρ_c &amp; η</span></div>
-        <div class="metric-val mono" id="mRhocVal">log ρ_c = 1.920</div>
-        <div class="metric-sub mono" id="mEtaSub">η = -1.60 (理想气体态)</div>
-        <div class="metric-comp mono" id="cRhocDiff">对比: log ρ_c = 0.653, η = -3.60</div>
+        <div class="metric-title"><span>中心密度</span></div>
+        <div class="metric-val mono" id="mRhocVal">log ρ_c = 1.92</div>
+        <div class="metric-sub mono" id="mEtaSub">η = -1.6 · 理想气体态</div>
       </div>
       <div class="metric-card card-remnant">
-        <div class="metric-title"><span>终态残骸与命运</span><span class="unit-badge badge-coral">REMNANT</span></div>
-        <div class="metric-val" id="mRemnantVal">CO WD (0.54 M☉)</div>
+        <div class="metric-title"><span>终态残骸</span></div>
+        <div class="metric-val" id="mRemnantVal">CO 0.54 M☉</div>
         <div class="metric-sub" id="mSnSub">行星状星云抛射</div>
-        <div class="metric-comp" id="cRemnantDiff">对比: NS 中子星 (1.46 M☉)</div>
       </div>
     </section>
 
@@ -1381,13 +1317,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <article class="viz-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <div class="panel-title">1. 赫罗图参数空间轨迹 (Hertzsprung-Russell Diagram)</div>
-            <div class="panel-subtitle">反演横轴 log₁₀(T_eff/K) vs 纵轴 log₁₀(L/L☉) · 含等半径线、ZAMS 零龄主序线与今日太阳定标点 ☉</div>
+            <div class="panel-title">1. 赫罗图演化轨迹</div>
           </div>
           <div class="panel-tools">
-            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleBgGrid">🌌 全质量背景轨线簇</button>
-            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleIsoRadius">📏 等半径斜线</button>
-            <button type="button" class="btn btn-sm btn-theater" title="剧场全屏模式 (Esc 退出)">⛶ 剧场模式</button>
+            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleBgGrid">背景轨线</button>
+            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleIsoRadius">等半径线</button>
+            <button type="button" class="btn btn-sm btn-theater" title="全屏模式 (Esc 退出)">⛶ 全屏</button>
           </div>
         </div>
         <div class="canvas-box">
@@ -1399,12 +1334,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <article class="viz-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <div class="panel-title">2. 中心温度-密度演化相图 (log ρ_c – log T_c Phase Space)</div>
-            <div class="panel-subtitle">含非相对论简并线(斜率 2/3)、极端相对论简并线(斜率 1/3)、辐射压主导界、核点火阈值与不稳定区</div>
+            <div class="panel-title">2. 中心温度-密度相图</div>
           </div>
           <div class="panel-tools">
-            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleEosZones">⚖️ 状态方程(EOS)分区</button>
-            <button type="button" class="btn btn-sm btn-theater" title="剧场全屏模式 (Esc 退出)">⛶ 剧场模式</button>
+            <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleEosZones">状态方程分区</button>
+            <button type="button" class="btn btn-sm btn-theater" title="全屏模式 (Esc 退出)">⛶ 全屏</button>
           </div>
         </div>
         <div class="canvas-box">
@@ -1416,49 +1350,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <article class="viz-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <div class="panel-title" id="panel3Title">3. 恒星内部剖切同心壳层洋葱图与终态天体 (3D WebGL / 2D 出版级)</div>
-            <div class="panel-subtitle" id="panel3Subtitle">完整 7 重同心核合成壳层 (H→He→C→Ne→O→Si→Fe) · 对流循环翻腾与辐射平衡 · 活跃核反应环脉动发光 · 质量/物理半径/对数坐标映射</div>
+            <div class="panel-title" id="panel3Title">3. 恒星内部结构</div>
           </div>
           <div class="panel-tools">
             <div class="btn-group" id="viewModeToggleGroup">
-              <button type="button" class="btn btn-sm btn-tonal active" id="btnView3D" title="切换至 3D 交互式剖切球体">🌐 3D 剖切</button>
-              <button type="button" class="btn btn-sm btn-tonal" id="btnView2D" title="切换至 2D 出版级截面图">📑 2D 截面</button>
+              <button type="button" class="btn btn-sm btn-tonal active" id="btnView3D" title="切换至 3D 剖切模型">3D</button>
+              <button type="button" class="btn btn-sm btn-tonal" id="btnView2D" title="切换至 2D 截面图">2D</button>
             </div>
             <div class="btn-group" id="coordToggleGroup">
-              <button type="button" class="btn btn-sm btn-tonal active" id="btnCoordMass" data-coord="q" title="归一化内部质量坐标 q = m/M*">质量 q</button>
-              <button type="button" class="btn btn-sm btn-tonal" id="btnCoordRadius" data-coord="r_norm" title="真实物理半径比例 r/R*">半径 r/R*</button>
-              <button type="button" class="btn btn-sm btn-tonal" id="btnCoordLogR" data-coord="log_r" title="对数平衡比例 log r">对数 log r</button>
+              <button type="button" class="btn btn-sm btn-tonal active" id="btnCoordMass" data-coord="q" title="质量坐标 q = m/M*">质量</button>
+              <button type="button" class="btn btn-sm btn-tonal" id="btnCoordRadius" data-coord="r_norm" title="物理半径比例 r/R*">半径</button>
+              <button type="button" class="btn btn-sm btn-tonal" id="btnCoordLogR" data-coord="log_r" title="对数半径比例 log r">对数</button>
             </div>
             <span id="tools3DGroup" style="display:inline-flex;gap:4px">
-              <button type="button" class="btn btn-sm" id="btnCamIso">📐 等轴</button>
-              <button type="button" class="btn btn-sm" id="btnCamFront">👁 正视</button>
-              <button type="button" class="btn btn-sm" id="btnCamTop">🔬 俯视</button>
-              <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleCutaway">✂ 270°剖切</button>
-              <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleWind">✨ 星风/特效</button>
+              <button type="button" class="btn btn-sm" id="btnCamIso">等轴</button>
+              <button type="button" class="btn btn-sm" id="btnCamFront">正视</button>
+              <button type="button" class="btn btn-sm" id="btnCamTop">俯视</button>
+              <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleCutaway">剖切</button>
+              <button type="button" class="btn btn-sm btn-tonal active" id="btnToggleWind">特效</button>
             </span>
-            <button type="button" class="btn btn-sm btn-theater" title="剧场全屏模式 (Esc 退出)">⛶ 剧场模式</button>
+            <button type="button" class="btn btn-sm btn-theater" title="全屏模式 (Esc 退出)">⛶ 全屏</button>
           </div>
         </div>
         <div class="canvas-box" id="onionContainer">
           <canvas id="onionCanvas"></canvas>
           <canvas id="onion2DCanvas" style="display:none"></canvas>
           <div class="shell-legend" id="shellLegendBox">
-            <div style="font-weight:600;color:#fff;margin-bottom:2px">核合成壳层图例</div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#f97316"></span><span>¹H 氢包层 (H1 Envelope)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#facc15"></span><span>⁴He 氦壳层/核 (He4 Shell/Core)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#22c55e"></span><span>¹²C 碳燃烧层/核心 (C12 Shell/Core)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span><span>²⁰Ne 氖燃烧层 (Ne20 Shell)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span><span>¹⁶O 氧燃烧层 (O16 Shell)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#a855f7"></span><span>²⁸Si 硅硫壳层 (Si28 Shell)</span></div>
-            <div class="legend-item"><span class="legend-swatch" style="background:#e2e8f0"></span><span>⁵⁶Fe 简并铁峰核 (Fe56 Core)</span></div>
+            <div style="font-weight:600;color:#fff;margin-bottom:2px">壳层图例</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#f97316"></span><span>¹H 氢包层</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#facc15"></span><span>⁴He 氦壳层/核</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#22c55e"></span><span>¹²C 碳层/核</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span><span>²⁰Ne 氖层</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span><span>¹⁶O 氧层</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#a855f7"></span><span>²⁸Si 硅硫层</span></div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#e2e8f0"></span><span>⁵⁶Fe 铁核</span></div>
           </div>
           <div class="hud-overlay" id="onionHudInfo">
             <div style="display:flex;align-items:center;gap:6px">
               <span style="font-weight:600;color:var(--g-blue)" id="hudTitle">1.0 M☉ · ZAMS 零龄主序</span>
-              <span class="unit-badge" id="hudCoordBadge" style="background:rgba(56,189,248,0.15);color:#38bdf8;font-size:10px">q 质量坐标</span>
+              <span class="unit-badge" id="hudCoordBadge" style="background:rgba(56,189,248,0.15);color:#38bdf8;font-size:10px">质量坐标</span>
             </div>
             <div style="color:var(--text-secondary);margin-top:2px" id="hudDesc">核心 pp 链氢聚变 | 终态: 碳氧白矮星</div>
-            <div style="color:#94a3b8;font-size:10.5px;margin-top:3px" id="hudTip">🖱 悬停或点击壳层/核反应界面，获取微观物理诊断与核反应流</div>
           </div>
           <div class="onion-inspector-card" id="onionInspectorCard" style="display:none">
             <div class="onion-inspector-header">
@@ -1499,17 +1431,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </article>
 
-      <!-- Panel 4: Radial Abundance Profile X_i(q) <-> Kippenhahn Diagram -->
+      <!-- Panel 4: Radial Abundance Profile <-> Kippenhahn Diagram -->
       <article class="viz-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <div class="panel-title" id="panel4Title">4. 内部径向化学丰度剖面 X_i(q = m/M*) 与 Kippenhahn 演化图</div>
-            <div class="panel-subtitle" id="panel4Subtitle">横轴为归一化内部质量坐标 q = m/M* (0=恒星中心, 1=恒星表面) · 严格满足 ΣX_i(q) = 1</div>
+            <div class="panel-title" id="panel4Title">4. 内部化学丰度与对流演化</div>
           </div>
           <div class="panel-tools">
-            <button type="button" class="btn btn-sm btn-tonal active" id="btnModeAbundance">🧪 径向丰度剖面 X_i(q)</button>
-            <button type="button" class="btn btn-sm btn-tonal" id="btnModeKippenhahn">📊 Kippenhahn 对流与燃烧图</button>
-            <button type="button" class="btn btn-sm btn-theater" title="剧场全屏模式 (Esc 退出)">⛶ 剧场模式</button>
+            <button type="button" class="btn btn-sm btn-tonal active" id="btnModeAbundance">径向丰度剖面</button>
+            <button type="button" class="btn btn-sm btn-tonal" id="btnModeKippenhahn">Kippenhahn 图</button>
+            <button type="button" class="btn btn-sm btn-theater" title="全屏模式 (Esc 退出)">⛶ 全屏</button>
           </div>
         </div>
         <div class="canvas-box">
@@ -1522,12 +1453,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <section class="workbench-card">
       <div class="workbench-tabs">
         <div class="tab-group">
-          <button type="button" class="tab-btn active" data-tab="tabMatrix">🗺️ 参数空间全局矩阵 (28 模型对比与一键选星)</button>
-          <button type="button" class="tab-btn" data-tab="tabMesa">⚙️ MESA 实战配置生成器与如何使用 MESA 指南</button>
-          <button type="button" class="tab-btn" data-tab="tabPhysics">📘 天体物理原理详解与 v2.0 审计修正报告</button>
+          <button type="button" class="tab-btn active" data-tab="tabMatrix">🗺️ 参数空间全局矩阵</button>
+          <button type="button" class="tab-btn" data-tab="tabMesa">⚙️ MESA 指南</button>
         </div>
         <div style="font-size:11.5px;color:var(--text-secondary)">
-          💡 提示：点击矩阵单元格左键切换<b>主模型 M₁</b>，按住 <kbd style="background:#0f172a;padding:1px 5px;border-radius:4px;border:1px solid #334155">Shift</kbd> + 左键设为<b>对比模型 M₂</b>
+          左键切换主模型 · Shift + 左键切换对比模型
         </div>
       </div>
 
@@ -1535,15 +1465,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <!-- Tab 1: 7x4 Parameter Space Matrix -->
         <div class="tab-pane active" id="tabMatrix">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-            <div style="font-size:12.5px;color:var(--text-secondary)">
-              纵览 <span class="mono" style="color:var(--text-primary)">7 种初始质量 M_init × 4 种初始金属丰度 Z_init = 28 组模型</span> 的主序寿命、峰值光度、中心极值与终态残骸分布：
+            <div style="font-size:12px;color:var(--text-secondary)">
+              7 质量 × 4 金属丰度（28 组模型）
             </div>
             <div style="display:flex;gap:6px;align-items:center">
-              <span style="font-size:11.5px;color:var(--text-muted)">单元格显示指标：</span>
+              <span style="font-size:11.5px;color:var(--text-muted)">显示指标：</span>
               <select id="selMatrixMetric" class="m3-select">
-                <option value="remnant" selected>终态残骸类型 + 主序寿命 t_MS</option>
-                <option value="lum">零龄主序光度 log L_ZAMS → 峰值 log L_max</option>
-                <option value="core">最大中心温度 log T_c,max &amp; 密度 log ρ_c,max</option>
+                <option value="remnant" selected>终态残骸与主序寿命</option>
+                <option value="lum">零龄与峰值光度</option>
+                <option value="core">最大中心温度与密度</option>
               </select>
             </div>
           </div>
@@ -1558,11 +1488,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
                 <div style="font-weight:600;color:var(--text-primary);font-size:13px">
-                  📄 当前模型对应的 MESA r24.03.1 <span class="mono" style="color:var(--g-blue)">inlist_project</span> 配置文件
+                  📄 <span class="mono" style="color:var(--g-blue)">inlist_project</span> 配置
                 </div>
                 <div style="display:flex;gap:6px">
-                  <button type="button" class="btn btn-sm btn-tonal" id="btnCopyInlist">📋 复制 Inlist</button>
-                  <button type="button" class="btn btn-sm btn-primary" id="btnDownloadInlist">💾 下载 inlist_project</button>
+                  <button type="button" class="btn btn-sm btn-tonal" id="btnCopyInlist">📋 复制</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btnDownloadInlist">💾 下载</button>
                 </div>
               </div>
               <pre class="code-box mono" id="mesaInlistCode"></pre>
@@ -1574,7 +1504,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <p>
                   <b>第一步（初始化工作目录）</b>：复制 <span class="mono">$MESA_DIR/star/work</span> 到本地项目目录，执行 <span class="mono">./mk</span> 编译。<br/>
                   <b>第二步（配置 inlist_project）</b>：将左侧根据当前 <span class="mono">(M₁, Z₁)</span> 自动生成的配置保存为 <span class="mono">inlist_project</span>，执行 <span class="mono">./rn</span> 启动一维流体静力学与核反应网络隐式牛顿-拉夫逊（Newton-Raphson）耦合求解。<br/>
-                  <b>第三步（导入看板对比）</b>：将运行生成的 <span class="mono">LOGS/history.data</span> 直接点击右上角<b>“📂 导入 MESA history.data”</b>拖入本看板，即可与半解析网格轨线同屏叠加校验！
+                  <b>第三步（导入看板对比）</b>：将运行生成的 <span class="mono">LOGS/history.data</span> 直接点击右上角<b>“📂 导入 MESA”</b>拖入本看板，即可与半解析网格轨线同屏叠加校验！
                 </p>
               </div>
               <div class="info-card">
@@ -1589,39 +1519,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <h4>3. MESA 输出文件结构：history.data vs profile*.data</h4>
                 <p>
                   • <span class="mono" style="color:var(--g-green)">LOGS/history.data</span>：按时间步（<span class="mono">model_number, star_age</span>）记录全星标量演化序列（对应本看板左上<b>赫罗图</b>与右上<b>中心 ρ_c–T_c 相图</b>）。<br/>
-                  • <span class="mono" style="color:var(--g-amber)">LOGS/profile*.data</span>：在特定演化时刻按内部质量网格点 <span class="mono">q = m/M*</span> 从表面到中心记录径向分布（对应左下 <b>3D 洋葱皮剖切模型</b>与右下<b>径向丰度剖面 X_i(q)</b>）。
+                  • <span class="mono" style="color:var(--g-amber)">LOGS/profile*.data</span>：在特定演化时刻按内部质量网格点 <span class="mono">q = m/M*</span> 从表面到中心记录径向分布（对应左下 <b>3D 洋葱皮剖切模型</b>与右下<b>径向丰度剖面</b>）。
                 </p>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Astrophysics Principles & v2.0 Audit Report -->
-        <div class="tab-pane" id="tabPhysics">
-          <div class="audit-grid">
-            <div class="info-card">
-              <h4>✅ 原理修正 1：标准太阳模型 ZAMS 定标与“暗弱年轻太阳”效应</h4>
-              <p>
-                原版将 <span class="mono">1 M☉, Z=0.014</span> 的零龄主序（ZAMS, <span class="mono">t=0</span>）光度直接设为 <span class="mono">1.0 L☉ (T_eff = 5772 K)</span>，混淆了<b>零龄主序</b>与<b>当前 4.57 Gyr 太阳</b>。随着主序核心氢聚变为氦，平均分子量 <span class="mono">μ</span> 从 0.61 增至 0.85，根据维里定理光度持续爬升约 40%。v2.0 修正为 ZAMS 从 <span class="mono">L = 0.70 L☉ (log L = -0.155, R = 0.89 R☉, T_eff = 5600 K)</span> 出发，在 <span class="mono">t = 4.57 Gyr</span> 精准穿过今日太阳定标点 <span class="mono">☉ (L = 1.0 L☉, T_eff = 5772 K)</span>。
-              </p>
-            </div>
-            <div class="info-card">
-              <h4>✅ 原理修正 2：大质量恒星辐射压与电子散射导致的质光关系展平</h4>
-              <p>
-                原版对 <span class="mono">2–25 M☉</span> 统一套用克莱默斯不透明度幂律 <span class="mono">L ∝ M^3.5</span>，导致 <span class="mono">25 M☉</span> 光度虚高、主序寿命严重偏短。事实上在 <span class="mono">M ≥ 10 M☉</span> 时，内部辐射压 <span class="mono">P_rad = aT⁴/3</span> 占主导，不透明度过渡为汤姆孙电子散射（<span class="mono">κ_es</span>），质光关系幂指数向爱丁顿极限展平（<span class="mono">d log L / d log M ≈ 2.25–2.75</span>），修正后 <span class="mono">15 M☉</span> 与 <span class="mono">25 M☉</span> 主序寿命恢复至 MESA 实测值（<span class="mono">11.9 Myr</span> 与 <span class="mono">5.5 Myr</span>）。
-              </p>
-            </div>
-            <div class="info-card">
-              <h4>✅ 原理修正 3：0.3 M☉ 完全对流红矮星的均匀化学演化与蓝矮星转向</h4>
-              <p>
-                原版将 <span class="mono">0.3 M☉</span> 按 <span class="mono">f_core = 0.10</span> 计算并在 <span class="mono">q = 0.15</span> 处设置阶跃丰度边界。实际上 <span class="mono">M ≤ 0.35 M☉</span> 恒星整颗处于完全对流混合态，对流时标远小于核反应时标，全星近 85% 的氢燃料均可参与聚变（寿命长达 <span class="mono">~787 Gyr</span>），径向丰度剖面 <span class="mono">X_i(q)</span> 从中心到表面保持水平均匀，且氢耗尽末期因无壳层镜像膨胀效应而收缩升温为<b>蓝矮星（Blue Dwarf）</b>，随后平稳冷却为氦白矮星。
-              </p>
-            </div>
-            <div class="info-card">
-              <h4>✅ 原理修正 4：8 M☉ 临界恒星的金属丰度命运分岔与 MESA r24.03.1 兼容</h4>
-              <p>
-                解决了原版文档宣称 <span class="mono">M ≥ 8 M☉</span> 发生超新星坍缩、但代码却把 <span class="mono">8 M☉</span> 全部算成白矮星的自相矛盾。v2.0 精确建模了 <span class="mono">8 M☉</span> 超渐近巨星支（Super-AGB）的金属丰度分岔：在太阳/富金属（<span class="mono">Z ≥ 0.014</span>）下强 AGB 星风剥离包层留下 <span class="mono">1.20 M☉ ONeMg 白矮星</span>；而在极低金属丰度（<span class="mono">Z ≤ 0.001</span>）下弱星风使简并氧氖镁核增长至 <span class="mono">1.37 M☉</span> 触发 <span class="mono">²⁰Ne/²⁴Mg</span> 电子俘获超新星（ECSN）形成中子星！同时全面修复了 <span class="mono">&amp;kap</span> 与 <span class="mono">overshoot</span> 的现代 MESA 语法。
-              </p>
             </div>
           </div>
         </div>
@@ -2173,19 +2073,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return "核反应熄灭 (白矮星简并冷却)";
     }
 
-    // Update top telemetry cards and comparison diffs
+    // Update top telemetry cards
     function updateTelemetry() {
       const m1 = getModel(state.m1, state.z1);
-      const m2 = getModel(state.m2, state.z2);
       const idx = state.stepIdx;
       const tr1 = m1.track;
-      const tr2 = m2.track;
 
       const sVal = tr1.s[idx];
       const stageIdx = Math.min(5, Math.round(sVal));
       const teff1 = Math.pow(10, tr1.log_Teff[idx]);
-      const teff2 = Math.pow(10, tr2.log_Teff[idx]);
-      const lum1 = Math.pow(10, tr1.log_L[idx]);
       const rad1 = Math.pow(10, tr1.log_R[idx]);
 
       document.body.classList.toggle("comp-active", state.compEnabled);
@@ -2196,8 +2092,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       orbEl.style.background = `radial-gradient(circle at 32% 32%, #ffffff 0%, ${orbColor} 55%, #090d16 100%)`;
       orbEl.style.boxShadow = `0 0 18px ${orbColor}`;
 
-      document.getElementById("stepCounterBadge").textContent =
-        `Step ${idx} / 199 (s = ${sVal.toFixed(2)})`;
+      document.getElementById("stepCounterBadge").textContent = `Step ${idx} / 199`;
 
       // Highlight active stage pill
       document.querySelectorAll("#stageJumpGroup .stage-pill").forEach((btn) => {
@@ -2207,62 +2102,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       // Card 1: Stage
       document.getElementById("mStageName").textContent = m1.stage_names[stageIdx];
       document.getElementById("mRegimeSub").textContent = m1.pathway.regime;
-      document.getElementById("cStageInfo").textContent =
-        `对比 [${state.m2}M☉, Z=${state.z2}]: ${m2.pathway.remnant_code}`;
 
       // Card 2: Age & MS Lifetime
       document.getElementById("mAgeVal").textContent = formatAge(tr1.age_yr[idx]);
       document.getElementById("mLifetimeSub").textContent = `t_MS = ${formatAge(m1.zams.t_ms)}`;
-      const ratio = m1.zams.t_ms / m2.zams.t_ms;
-      const ratioText = ratio >= 1 ? `快 ${ratio.toFixed(1)}×` : `慢 ${(1 / ratio).toFixed(1)}×`;
-      document.getElementById("cAgeDiff").textContent =
-        `对比 t_MS: ${formatAge(m2.zams.t_ms)} (${ratioText})`;
 
       // Card 3: Mass
       const dm1 = m1.mass_init - tr1.mass[idx];
       document.getElementById("mMassVal").textContent = `${tr1.mass[idx].toFixed(3)} M☉`;
-      document.getElementById("mMassLossSub").textContent =
-        `初始 ${m1.mass_init} M☉ (损失 ${dm1.toFixed(3)} M☉)`;
-      document.getElementById("cMassDiff").textContent =
-        `对比当前质量: ${tr2.mass[idx].toFixed(2)} M☉ (损失 ${(m2.mass_init - tr2.mass[idx]).toFixed(2)} M☉)`;
+      document.getElementById("mMassLossSub").textContent = `ΔM = ${dm1.toFixed(3)} M☉`;
 
       // Card 4: Teff
       document.getElementById("mTeffVal").textContent = `${Math.round(teff1).toLocaleString()} K`;
       document.getElementById("mTeffVal").style.color = orbColor;
       document.getElementById("mLogTeffSub").textContent = `log T_eff = ${tr1.log_Teff[idx].toFixed(3)}`;
-      const dLogT = tr2.log_Teff[idx] - tr1.log_Teff[idx];
-      document.getElementById("cTeffDiff").textContent =
-        `对比: ${Math.round(teff2).toLocaleString()} K (ΔlogT = ${dLogT >= 0 ? "+" : ""}${dLogT.toFixed(2)})`;
 
       // Card 5: Luminosity & Radius
-      document.getElementById("mLumVal").textContent = `log L = ${tr1.log_L[idx].toFixed(3)} L☉`;
+      document.getElementById("mLumVal").textContent = `log L = ${tr1.log_L[idx].toFixed(2)}`;
       document.getElementById("mRadSub").textContent =
-        `R = ${rad1 < 100 ? rad1.toFixed(2) : Math.round(rad1)} R☉ (${lum1 < 100 ? lum1.toFixed(2) : lum1.toExponential(2)} L☉)`;
-      const dLogL = tr2.log_L[idx] - tr1.log_L[idx];
-      document.getElementById("cLumDiff").textContent =
-        `对比: log L = ${tr2.log_L[idx].toFixed(2)} (ΔlogL = ${dLogL >= 0 ? "+" : ""}${dLogL.toFixed(2)})`;
+        `R = ${rad1 < 100 ? rad1.toFixed(2) : Math.round(rad1)} R☉`;
 
       // Card 6: Central T_c
-      document.getElementById("mTcVal").textContent = `log T_c = ${tr1.log_Tc[idx].toFixed(3)} K`;
+      document.getElementById("mTcVal").textContent = `log T_c = ${tr1.log_Tc[idx].toFixed(2)}`;
       document.getElementById("mBurningSub").textContent = describeActiveBurning(m1, idx);
-      const dLogTc = tr2.log_Tc[idx] - tr1.log_Tc[idx];
-      document.getElementById("cTcDiff").textContent =
-        `对比: log T_c = ${tr2.log_Tc[idx].toFixed(2)} (Δ = ${dLogTc >= 0 ? "+" : ""}${dLogTc.toFixed(2)})`;
 
       // Card 7: Central Density & Degeneracy eta
       const eta1 = tr1.eta[idx];
       const degState = eta1 > 5 ? "强简并态" : eta1 > 0 ? "部分简并" : "理想气体态";
-      document.getElementById("mRhocVal").textContent = `log ρ_c = ${tr1.log_Rhoc[idx].toFixed(3)}`;
-      document.getElementById("mEtaSub").textContent = `η = ${eta1.toFixed(1)} (${degState})`;
-      document.getElementById("cRhocDiff").textContent =
-        `对比: log ρ_c = ${tr2.log_Rhoc[idx].toFixed(2)}, η = ${tr2.eta[idx].toFixed(1)}`;
+      document.getElementById("mRhocVal").textContent = `log ρ_c = ${tr1.log_Rhoc[idx].toFixed(2)}`;
+      document.getElementById("mEtaSub").textContent = `η = ${eta1.toFixed(1)} · ${degState}`;
 
       // Card 8: Remnant
       document.getElementById("mRemnantVal").textContent =
         `${m1.pathway.remnant_type.split(" ")[0]} ${m1.pathway.remnant_mass} M☉`;
       document.getElementById("mSnSub").textContent = m1.pathway.supernova;
-      document.getElementById("cRemnantDiff").textContent =
-        `对比终态: ${m2.pathway.remnant_type} (${m2.pathway.remnant_mass} M☉)`;
     }
 
     // =========================================================================
@@ -3418,9 +3291,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       const coordBadge = document.getElementById("hudCoordBadge");
       if (coordBadge) {
-        if (state.onionCoord === "q") coordBadge.textContent = "q 质量坐标";
-        else if (state.onionCoord === "r_norm") coordBadge.textContent = "r/R* 半径坐标";
-        else coordBadge.textContent = "log r 对数平衡";
+        if (state.onionCoord === "q") coordBadge.textContent = "质量坐标";
+        else if (state.onionCoord === "r_norm") coordBadge.textContent = "半径坐标";
+        else coordBadge.textContent = "对数坐标";
       }
 
       const isEndState = sVal > 4.65;
@@ -3621,7 +3494,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function updateShellLegend(shells) {
       const legendBox = document.getElementById("shellLegendBox");
       if (!legendBox || !shells) return;
-      let html = `<div style="font-weight:600;color:#fff;margin-bottom:3px">核合成壳层图例</div>`;
+      let html = `<div style="font-weight:600;color:#fff;margin-bottom:3px">壳层图例</div>`;
       shells.forEach((sh) => {
         const transIcon = sh.is_convective ? "🌀" : "⚡";
         const burnIcon = sh.burning_active ? "🔥" : "";
@@ -3742,13 +3615,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const transPill = document.getElementById("inspTransportPill");
       if (transPill) {
         transPill.className = "zone-pill " + (shell.is_convective ? "convective" : "radiative");
-        transPill.textContent = shell.is_convective ? "🌀 对流混合区 (Convective)" : "⚡ 辐射传导区 (Radiative)";
+        transPill.textContent = shell.is_convective ? "🌀 对流区" : "⚡ 辐射区";
       }
 
       const burnPill = document.getElementById("inspBurningPill");
       if (burnPill) {
         burnPill.className = "zone-pill " + (shell.burning_active ? "burning" : "inert");
-        burnPill.textContent = shell.burning_active ? "🔥 活跃核聚变 (Active Fusion)" : "❄ 惰性壳层 (Inert / Stable)";
+        burnPill.textContent = shell.burning_active ? "🔥 活跃聚变" : "❄ 惰性层";
       }
 
       const reactBox = document.getElementById("inspReactionBox");
@@ -4612,7 +4485,7 @@ ${stopBlock}
 
       playBtn.addEventListener("click", () => {
         state.playing = !state.playing;
-        playBtn.textContent = state.playing ? "⏸ 暂停演化" : "▶ 播放演化";
+        playBtn.textContent = state.playing ? "⏸ 暂停" : "▶ 播放";
         updatePlayTimer();
       });
 
@@ -4704,14 +4577,14 @@ ${stopBlock}
           state.onionCoord = btn.dataset.coord;
           const badge = document.getElementById("hudCoordBadge");
           if (state.onionCoord === "q") {
-            if (badge) badge.textContent = "q 质量坐标";
-            showToast("已切换至归一化质量坐标 q = m/M* (直观展现核心核燃烧区域质量分布)");
+            if (badge) badge.textContent = "质量坐标";
+            showToast("已切换至质量坐标 q = m/M*");
           } else if (state.onionCoord === "r_norm") {
-            if (badge) badge.textContent = "r/R* 半径坐标";
-            showToast("已切换至真实物理半径比例 r/R* (展现核心收缩与包层膨胀的极端尺度对比)");
+            if (badge) badge.textContent = "半径坐标";
+            showToast("已切换至物理半径比例 r/R*");
           } else {
-            if (badge) badge.textContent = "log r 对数平衡";
-            showToast("已切换至平衡对数半径比例 log r (微观核反应核心与宏观包层并重)");
+            if (badge) badge.textContent = "对数坐标";
+            showToast("已切换至对数半径比例 log r");
           }
           renderOnionDiagram();
         });
@@ -4779,7 +4652,7 @@ ${stopBlock}
             p.classList.remove("theater-mode");
             const btn = p.querySelector(".btn-theater");
             if (btn) {
-              btn.innerHTML = "⛶ 剧场模式";
+              btn.innerHTML = "⛶ 全屏";
               btn.classList.remove("btn-primary");
             }
           }
@@ -4790,7 +4663,7 @@ ${stopBlock}
           document.body.classList.remove("theater-active");
           const btn = panel.querySelector(".btn-theater");
           if (btn) {
-            btn.innerHTML = "⛶ 剧场模式";
+            btn.innerHTML = "⛶ 全屏";
             btn.classList.remove("btn-primary");
           }
         } else {
@@ -4798,7 +4671,7 @@ ${stopBlock}
           document.body.classList.add("theater-active");
           const btn = panel.querySelector(".btn-theater");
           if (btn) {
-            btn.innerHTML = "🗗 退出全屏";
+            btn.innerHTML = "✕ 退出";
             btn.classList.add("btn-primary");
           }
         }
