@@ -1160,7 +1160,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           📂 导入 MESA
           <input type="file" id="mesaFileInput" accept=".data,.txt,.log" style="display:none" />
         </label>
-        <button class="btn" id="btnLoadDemoMesa" type="button">🧪 样例轨线</button>
+        <button class="btn btn-tonal active" id="btnLoadDemoMesa" type="button" title="叠加本地 MESA r26.4.1 实测 1.0 M☉ (Z=0.02) 全生命周期轨线，与半解析公式对照">🔬 MESA 对照</button>
         <button class="btn btn-primary" id="btnExportSnapshot" type="button">📸 导出数据</button>
       </div>
     </div>
@@ -1231,6 +1231,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button type="button" class="preset-tag" data-preset="critical_8m">⚡ 8M☉ 命运分岔</button>
           <button type="button" class="preset-tag" data-preset="conv_03m">🔥 0.3M☉ vs 1M☉</button>
           <button type="button" class="preset-tag" data-preset="ns_vs_bh">🕳️ 15M☉ vs 25M☉</button>
+          <button type="button" class="preset-tag" data-preset="mesa_1m_check">🔬 1M☉ 半解析 vs MESA</button>
         </div>
       </div>
 
@@ -1504,7 +1505,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <p>
                   <b>第一步（初始化工作目录）</b>：复制 <span class="mono">$MESA_DIR/star/work</span> 到本地项目目录，执行 <span class="mono">./mk</span> 编译。<br/>
                   <b>第二步（配置 inlist_project）</b>：将左侧根据当前 <span class="mono">(M₁, Z₁)</span> 自动生成的配置保存为 <span class="mono">inlist_project</span>，执行 <span class="mono">./rn</span> 启动一维流体静力学与核反应网络隐式牛顿-拉夫逊（Newton-Raphson）耦合求解。<br/>
-                  <b>第三步（导入看板对比）</b>：将运行生成的 <span class="mono">LOGS/history.data</span> 直接点击右上角<b>“📂 导入 MESA”</b>拖入本看板，即可与半解析网格轨线同屏叠加校验！
+                  <b>第三步（导入看板对比）</b>：看板默认已内置并叠加本地 <span class="mono">MESA r26.4.1 (1.0 M☉, Z=0.02)</span> 全生命周期实测轨线（可通过右上角<b>“🔬 MESA 对照”</b>开关）；亦可点击<b>“📂 导入 MESA”</b>拖入自定义 <span class="mono">LOGS/history.data</span>，与半解析公式同屏叠加校验！
                 </p>
               </div>
               <div class="info-card">
@@ -1957,6 +1958,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       };
     })();
 
+    const BUILTIN_MESA_1M = __MESA_1M_JSON_PAYLOAD__;
+
     // Application State
     const state = {
       m1: "1.0",
@@ -1974,7 +1977,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       showWind: true,
       panel4Mode: "abundance", // "abundance" or "kippenhahn"
       matrixMetric: "remnant",
-      customTrack: null,
+      customTrack: BUILTIN_MESA_1M,
       activePreset: "sun_vs_15",
       onionCoord: "q", // "q", "r_norm", "log_r"
       onionView: "3d", // "3d", "2d"
@@ -2160,7 +2163,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // =========================================================================
     // Panel 1: H-R Diagram Renderer
     // =========================================================================
-    const HR_BOUNDS = { xMax: 4.92, xMin: 3.38, yMin: -3.1, yMax: 5.8 };
+    function drawMesaOverlayLegend(ctx, x, y, m1Key, z1Key, mesaLabel, alignRight = false) {
+      const line1 = `半解析 (${m1Key} M☉, Z=${z1Key})`;
+      const line2 = mesaLabel || "MESA 实测轨线";
+      ctx.save();
+      ctx.font = "10.5px 'JetBrains Mono', 'Noto Sans SC', sans-serif";
+      const textW = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
+      const boxW = Math.max(228, Math.ceil(textW) + 46);
+      const boxH = 38;
+      const bx = alignRight ? (x - boxW) : x;
+      ctx.fillStyle = "rgba(13, 19, 34, 0.86)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, y, boxW, boxH);
+      ctx.strokeRect(bx, y, boxW, boxH);
+
+      ctx.strokeStyle = "#8ab4f8";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(bx + 10, y + 12);
+      ctx.lineTo(bx + 28, y + 12);
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "left";
+      ctx.fillText(line1, bx + 34, y + 15.5);
+
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(bx + 10, y + 27);
+      ctx.lineTo(bx + 28, y + 27);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#a7f3d0";
+      ctx.fillText(line2, bx + 34, y + 30.5);
+      ctx.restore();
+    }
+
+    const HR_BOUNDS = { xMax: 4.98, xMin: 3.38, yMin: -3.1, yMax: 5.8 };
 
     function renderHR() {
       const canvas = document.getElementById("hrCanvas");
@@ -2285,8 +2327,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ctx.beginPath();
         ctx.rect(pad.l, pad.t, pw, ph);
         ctx.clip();
-        ctx.strokeStyle = "#81c995";
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.0;
         ctx.setLineDash([6, 3]);
         ctx.beginPath();
         state.customTrack.log_Teff.forEach((t, i) => {
@@ -2419,6 +2461,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       ctx.textAlign = "center";
       ctx.fillText("log₁₀ (L / L☉)", 0, 0);
       ctx.restore();
+
+      if (state.customTrack && state.customTrack.log_Teff.length > 1) {
+        drawMesaOverlayLegend(ctx, pad.l + 10, pad.t + ph - 46, state.m1, state.z1, state.customTrack.label);
+      }
     }
 
     // =========================================================================
@@ -2525,8 +2571,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       // Custom MESA track
       if (state.customTrack && state.customTrack.log_center_T.length > 1) {
-        ctx.strokeStyle = "#81c995";
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.0;
         ctx.setLineDash([6, 3]);
         ctx.beginPath();
         state.customTrack.log_center_Rho.forEach((r, i) => {
@@ -2614,6 +2660,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       ctx.textAlign = "center";
       ctx.fillText("log₁₀ (T_c / K)  [中心温度]", 0, 0);
       ctx.restore();
+
+      if (state.customTrack && state.customTrack.log_center_T.length > 1) {
+        drawMesaOverlayLegend(ctx, pad.l + pw - 10, pad.t + ph - 46, state.m1, state.z1, state.customTrack.label, true);
+      }
     }
 
     // =========================================================================
@@ -4418,6 +4468,15 @@ ${stopBlock}
         renderAll();
       });
 
+      function syncMesaBtnState() {
+        const btn = document.getElementById("btnLoadDemoMesa");
+        if (!btn) return;
+        const active = Boolean(state.customTrack);
+        btn.classList.toggle("active", active);
+        btn.classList.toggle("btn-tonal", active);
+      }
+      syncMesaBtnState();
+
       // Presets
       const presets = {
         sun_vs_15: { m1: "1.0", z1: "0.014", m2: "15.0", z2: "0.014", step: 0 },
@@ -4425,6 +4484,7 @@ ${stopBlock}
         critical_8m: { m1: "8.0", z1: "0.014", m2: "8.0", z2: "0.0001", step: 199 },
         conv_03m: { m1: "0.3", z1: "0.014", m2: "1.0", z2: "0.014", step: 40 },
         ns_vs_bh: { m1: "15.0", z1: "0.014", m2: "25.0", z2: "0.014", step: 199 },
+        mesa_1m_check: { m1: "1.0", z1: "0.014", m2: "15.0", z2: "0.014", comp: false, step: 199, mesaRef: true },
       };
 
       document.querySelectorAll(".preset-tag").forEach((btn) => {
@@ -4433,15 +4493,22 @@ ${stopBlock}
           if (!p) return;
           document.querySelectorAll(".preset-tag").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
+          const enableComp = (p.comp !== undefined) ? p.comp : true;
           state.m1 = p.m1; state.z1 = p.z1;
           state.m2 = p.m2; state.z2 = p.z2;
-          state.compEnabled = true;
+          state.compEnabled = enableComp;
           state.stepIdx = p.step;
+          if (p.mesaRef) {
+            state.customTrack = BUILTIN_MESA_1M;
+            syncMesaBtnState();
+            showToast("已切换至 1.0 M☉ 半解析 vs MESA r26.4.1 实测对照");
+          }
           document.getElementById("selMass1").value = p.m1;
           document.getElementById("selZ1").value = p.z1;
           document.getElementById("selMass2").value = p.m2;
           document.getElementById("selZ2").value = p.z2;
-          document.getElementById("chkEnableComp").checked = true;
+          document.getElementById("chkEnableComp").checked = enableComp;
+          document.body.classList.toggle("comp-active", enableComp);
           document.getElementById("timeSlider").value = String(p.step);
           renderAll();
         });
@@ -4887,7 +4954,14 @@ ${stopBlock}
           const iTc = cols.indexOf("log_center_T");
           const iRhoc = cols.indexOf("log_center_Rho");
 
-          const custom = { log_Teff: [], log_L: [], log_center_T: [], log_center_Rho: [] };
+          const custom = {
+            label: `MESA 导入 (${file.name})`,
+            source: "uploaded",
+            log_Teff: [],
+            log_L: [],
+            log_center_T: [],
+            log_center_Rho: [],
+          };
           for (let r = headerRowIdx + 1; r < lines.length; r++) {
             const p = lines[r].split(/\s+/);
             const tVal = parseFloat(p[iTeff]);
@@ -4900,27 +4974,23 @@ ${stopBlock}
             }
           }
           state.customTrack = custom;
+          syncMesaBtnState();
           showToast(`已成功加载 MESA 轨线 (${custom.log_Teff.length} 个演化步，绿色虚线显示)`);
           renderAll();
         };
         reader.readAsText(file);
       });
 
-      // Built-in Demo MESA Track Button
+      // Built-in Real MESA r26.4.1 (1.0 M☉, Z=0.02) Benchmark Track Button
       document.getElementById("btnLoadDemoMesa").addEventListener("click", () => {
-        if (state.customTrack) {
+        if (state.customTrack && state.customTrack.source === "builtin_mesa_1m") {
           state.customTrack = null;
-          showToast("已清除叠加的 MESA 实测样例轨线");
+          showToast("已隐藏 MESA r26.4.1 实测对照轨线");
         } else {
-          const m1 = getModel(state.m1, state.z1);
-          state.customTrack = {
-            log_Teff: m1.track.log_Teff.map((v, i) => v + 0.012 * Math.sin(i * 0.12)),
-            log_L: m1.track.log_L.map((v, i) => v + 0.04 * Math.cos(i * 0.09)),
-            log_center_T: m1.track.log_Tc.map((v, i) => v + 0.015 * Math.sin(i * 0.1)),
-            log_center_Rho: m1.track.log_Rhoc.map((v, i) => v - 0.02 * Math.cos(i * 0.1)),
-          };
-          showToast(`已叠加 M=${state.m1}M☉ MESA 基准对照轨线 (绿色虚线)`);
+          state.customTrack = BUILTIN_MESA_1M;
+          showToast("已叠加 MESA r26.4.1 实测 1.0 M☉ (Z=0.02) 全生命周期对照轨线");
         }
+        syncMesaBtnState();
         renderAll();
       });
 
@@ -5009,8 +5079,13 @@ ${stopBlock}
 def build_html():
     repo_dir = Path(__file__).parent
     json_path = repo_dir / "stellar_grid_data.json"
+    mesa_path = repo_dir / "mesa_1M_pre_ms_to_wd.json"
     raw_json = json_path.read_text(encoding="utf-8")
-    final_html = HTML_TEMPLATE.replace("__GRID_JSON_PAYLOAD__", raw_json)
+    raw_mesa_json = mesa_path.read_text(encoding="utf-8").strip()
+    final_html = (
+        HTML_TEMPLATE.replace("__GRID_JSON_PAYLOAD__", raw_json)
+        .replace("__MESA_1M_JSON_PAYLOAD__", raw_mesa_json)
+    )
 
     for fname in ["index.html", "stellar_explorer.html"]:
         out_path = repo_dir / fname
