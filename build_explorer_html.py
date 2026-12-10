@@ -2202,6 +2202,80 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       ctx.restore();
     }
 
+    function getCustomTrackCursor(custom, stepIdx, length) {
+      const s = Math.max(0, Math.min(199, stepIdx));
+      let fIdx;
+      if (Array.isArray(custom.stage_indices) && custom.stage_indices.length === 6) {
+        const anchors = [0, 40, 80, 120, 159, 199];
+        fIdx = custom.stage_indices[5];
+        for (let k = 0; k < 5; k++) {
+          if (s <= anchors[k + 1]) {
+            const span = anchors[k + 1] - anchors[k];
+            const u = span > 0 ? (s - anchors[k]) / span : 0;
+            fIdx = custom.stage_indices[k] * (1 - u) + custom.stage_indices[k + 1] * u;
+            break;
+          }
+        }
+      } else {
+        fIdx = (s / 199) * (length - 1);
+      }
+      fIdx = Math.max(0, Math.min(length - 1, fIdx));
+      const i0 = Math.floor(fIdx);
+      const i1 = Math.min(length - 1, i0 + 1);
+      return { fIdx, i0, i1, frac: fIdx - i0 };
+    }
+
+    function drawCustomMesaTrackAndDot(ctx, xArr, yArr, toX, toY, custom, stepIdx) {
+      const len = Math.min(xArr.length, yArr.length);
+      if (len < 2) return;
+      const { i0, i1, frac } = getCustomTrackCursor(custom, stepIdx, len);
+      const curX = toX(xArr[i0] * (1 - frac) + xArr[i1] * frac);
+      const curY = toY(yArr[i0] * (1 - frac) + yArr[i1] * frac);
+
+      // Full curve (dimmed dashed reference)
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.36)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const x = toX(xArr[i]), y = toY(yArr[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Traversed active portion up to current phase marker
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 3]);
+      ctx.beginPath();
+      for (let i = 0; i <= i0; i++) {
+        const x = toX(xArr[i]), y = toY(yArr[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(curX, curY);
+      ctx.stroke();
+
+      // Synchronized glowing emerald marker
+      ctx.setLineDash([]);
+      const glow = ctx.createRadialGradient(curX, curY, 1.5, curX, curY, 13);
+      glow.addColorStop(0, "rgba(16, 185, 129, 0.75)");
+      glow.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#10b981";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
     const HR_BOUNDS = { xMax: 4.98, xMin: 3.38, yMin: -3.1, yMax: 5.8 };
 
     function renderHR() {
@@ -2327,16 +2401,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ctx.beginPath();
         ctx.rect(pad.l, pad.t, pw, ph);
         ctx.clip();
-        ctx.strokeStyle = "#10b981";
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([6, 3]);
-        ctx.beginPath();
-        state.customTrack.log_Teff.forEach((t, i) => {
-          const x = toX(t), y = toY(state.customTrack.log_L[i]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
+        drawCustomMesaTrackAndDot(
+          ctx,
+          state.customTrack.log_Teff,
+          state.customTrack.log_L,
+          toX,
+          toY,
+          state.customTrack,
+          state.stepIdx
+        );
         ctx.restore();
       }
 
@@ -2571,17 +2644,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       // Custom MESA track
       if (state.customTrack && state.customTrack.log_center_T.length > 1) {
-        ctx.strokeStyle = "#10b981";
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([6, 3]);
-        ctx.beginPath();
-        state.customTrack.log_center_Rho.forEach((r, i) => {
-          const x = toX(r), y = toY(state.customTrack.log_center_T[i]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawCustomMesaTrackAndDot(
+          ctx,
+          state.customTrack.log_center_Rho,
+          state.customTrack.log_center_T,
+          toX,
+          toY,
+          state.customTrack,
+          state.stepIdx
+        );
       }
 
       // Comparison Star Track
